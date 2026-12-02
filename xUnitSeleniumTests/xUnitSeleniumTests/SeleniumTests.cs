@@ -21,9 +21,12 @@ public class SeleniumTests
 
         var chart = wait.Until(d => d.FindElement(By.Id("chart")));
         var canvas = chart.FindElement(By.TagName("canvas"));
+        var zonesDrawn = chart.GetAttribute("data-zones-drawn");
 
         Assert.True(chart.Displayed);
         Assert.True(canvas.Displayed);
+        Assert.True(canvas.Size.Width > 0&& canvas.Size.Height > 0);
+        Assert.Equal("true", zonesDrawn);
 
         driver.Quit();
     }
