@@ -48,4 +48,72 @@ public class SeleniumTests
 
         driver.Quit();
     }
+
+    [Fact]
+    public void TestHighHumidity()
+    {
+        IWebDriver driver = new ChromeDriver();
+
+
+        driver.Navigate().GoToUrl(url);
+
+        Thread.Sleep(1000);
+
+        IWebElement humidityElement =
+            driver.FindElement(By.Id("humidity"));
+
+        string humidityText = humidityElement.Text.Replace("%", "").Trim();
+
+        double humidity =
+            double.Parse(humidityText);
+
+        Assert.True(
+            humidity > 70,
+            "Luftfugtigheden er ikke over 70 %"
+        );
+
+        driver.Quit();
+    }
+
+    [Fact]
+    public void TestHighHumidityDuration()
+    {
+        IWebDriver driver = new ChromeDriver();
+
+
+        driver.Navigate().GoToUrl(url);
+
+        Thread.Sleep(1000);
+
+
+        IWebElement duration =
+            driver.FindElement(By.Id("humidityDuration"));
+
+        int minutes = int.Parse(
+        duration.Text.Replace(" minutter", "")
+        );
+
+        Assert.True(minutes >= 10);
+
+        driver.Quit();
+    }
+
+    [Fact]
+    public void TestHumidityReturnsToNormal()
+    {
+        IWebDriver driver = new ChromeDriver();
+
+
+        driver.Navigate().GoToUrl(url);
+
+        Thread.Sleep(1000);
+
+
+        IWebElement status =
+            driver.FindElement(By.Id("humidityStatus"));
+
+        Assert.Equal("Luftfugtigheden er normal", status.Text);
+
+        driver.Quit();
+    }
 }
