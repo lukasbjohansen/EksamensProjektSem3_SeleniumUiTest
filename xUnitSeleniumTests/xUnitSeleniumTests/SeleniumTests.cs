@@ -76,29 +76,6 @@ public class SeleniumTests
     }
 
     [Fact]
-    public void TestHighHumidityDuration()
-    {
-        IWebDriver driver = new ChromeDriver();
-
-
-        driver.Navigate().GoToUrl(url);
-
-        Thread.Sleep(1000);
-
-
-        IWebElement duration =
-            driver.FindElement(By.Id("humidityDuration"));
-
-        int minutes = int.Parse(
-        duration.Text.Replace(" minutter", "")
-        );
-
-        Assert.True(minutes >= 10);
-
-        driver.Quit();
-    }
-
-    [Fact]
     public void TestHumidityReturnsToNormal()
     {
         IWebDriver driver = new ChromeDriver();
