@@ -1,23 +1,59 @@
 ﻿using OpenQA.Selenium;
 using OpenQA.Selenium.Chrome;
 using OpenQA.Selenium.Edge;
+using OpenQA.Selenium.Firefox;
 using OpenQA.Selenium.Support.UI;
 using System.Runtime.CompilerServices;
 namespace xUnitSeleniumTests;
 
-public class SeleniumTests
+public class SeleniumTestsFixture : IDisposable
 {
-    private static readonly string _driverPath = "C:\\WebDrivers";
-    private WebDriverWait _wait;
-    string url = "http://127.0.0.1:5500/";
+    private enum BrowserType
+    {
+        Chrome,
+        Firefox,
+        Edge
+    }
+    public IWebDriver Driver { get; private set; }
+    private const string _driverPath = "C:\\WebDrivers";
+    private BrowserType _browserToUse = BrowserType.Firefox;
+    public SeleniumTestsFixture()
+    {
+        switch(_browserToUse)
+        {
+            case BrowserType.Chrome:
+                Driver = new ChromeDriver(_driverPath);
+                break;
+            case BrowserType.Firefox:
+                Driver = new FirefoxDriver(_driverPath);
+                break;
+            case BrowserType.Edge:
+                Driver = new EdgeDriver(_driverPath);
+                break;
+            default:
+                throw new ArgumentException("Invalid browser type");
+        }
+    }
+    public void Dispose()
+    {
+        Driver.Quit();
+    }
+}
+public class SeleniumTests : IClassFixture<SeleniumTestsFixture>
+{    
+    private readonly SeleniumTestsFixture _fixture;
+    private const string _url = "https://lukasbjohansen.dk/sem3proj/";
+    public SeleniumTests(SeleniumTestsFixture fixture)
+    {
+        _fixture = fixture;
+    }
 
     [Fact]
     public void US10_AC1_ChartUsesShowsZones()
     {
-        IWebDriver driver = new EdgeDriver(_driverPath);
-        var wait = new WebDriverWait(driver, TimeSpan.FromSeconds(10));
+        WebDriverWait wait = new WebDriverWait(_fixture.Driver, TimeSpan.FromSeconds(10));
 
-        driver.Navigate().GoToUrl(url);
+        _fixture.Driver.Navigate().GoToUrl(_url);
 
         var chart = wait.Until(d => d.FindElement(By.Id("chart")));
         var canvas = chart.FindElement(By.TagName("canvas"));
@@ -27,40 +63,32 @@ public class SeleniumTests
         Assert.True(canvas.Displayed);
         Assert.True(canvas.Size.Width > 0&& canvas.Size.Height > 0);
         Assert.Equal("true", zonesDrawn);
-
-        driver.Quit();
     }
 
     // AC2: Husejer skal kunne se, hvilke grænseværdier der anvendes
     [Fact]
     public void US10_AC2_HomeownerCanSeeHumidityThresholds()
     {
-        IWebDriver driver = new EdgeDriver(_driverPath);
-        var wait = new WebDriverWait(driver, TimeSpan.FromSeconds(10));
+        WebDriverWait wait = new WebDriverWait(_fixture.Driver, TimeSpan.FromSeconds(10));
 
-        driver.Navigate().GoToUrl(url);
+        _fixture.Driver.Navigate().GoToUrl(_url);
 
         var thresholds = wait.Until(d => d.FindElement(By.Id("humidityThresholds")));
 
         Assert.True(thresholds.Displayed);
         Assert.Contains("60", thresholds.Text);
         Assert.Contains("70", thresholds.Text);
-
-        driver.Quit();
     }
 
     [Fact]
     public void TestHighHumidity()
     {
-        IWebDriver driver = new ChromeDriver();
-
-
-        driver.Navigate().GoToUrl(url);
+       _fixture.Driver.Navigate().GoToUrl(_url);
 
         Thread.Sleep(1000);
 
         IWebElement humidityElement =
-            driver.FindElement(By.Id("humidity"));
+            _fixture.Driver.FindElement(By.Id("humidity"));
 
         string humidityText = humidityElement.Text.Replace("%", "").Trim();
 
@@ -71,26 +99,19 @@ public class SeleniumTests
             humidity > 70,
             "Luftfugtigheden er ikke over 70 %"
         );
-
-        driver.Quit();
     }
 
     [Fact]
     public void TestHumidityReturnsToNormal()
     {
-        IWebDriver driver = new ChromeDriver();
-
-
-        driver.Navigate().GoToUrl(url);
+        _fixture.Driver.Navigate().GoToUrl(_url);
 
         Thread.Sleep(1000);
 
 
         IWebElement status =
-            driver.FindElement(By.Id("humidityStatus"));
+            _fixture.Driver.FindElement(By.Id("humidityStatus"));
 
         Assert.Equal("Luftfugtigheden er normal", status.Text);
-
-        driver.Quit();
     }
 }
